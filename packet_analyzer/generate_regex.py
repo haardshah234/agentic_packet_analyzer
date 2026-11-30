@@ -1,4 +1,4 @@
-def generate_regex_for_full_packet(packet_definition, variable_field_size_in_bytes=None) -> str:
+def generate_regex_for_full_packet(packet_definition, variable_fields_sizes_in_bytes=None) -> str:
     #print(packet_definition)
     regex = ""
     if not packet_definition["contains_variable_lengthed_fields"]:
@@ -25,7 +25,8 @@ def generate_regex_for_full_packet(packet_definition, variable_field_size_in_byt
                 else:
                     regex += f"([0-9A-Fa-f]{{{size_in_hex}}})"
             if field["boundary_type"] == "length_prefix":
-                if variable_field_size_in_bytes:
+                if variable_fields_sizes_in_bytes and field["field_name"] in variable_fields_sizes_in_bytes:
+                    variable_field_size_in_bytes = variable_fields_sizes_in_bytes[field["field_name"]]
                     prefix_size_in_bytes = field["length_prefix_bytes"]
                     include_prefix = field["length_include_prefix"]
                     if include_prefix:
@@ -33,6 +34,7 @@ def generate_regex_for_full_packet(packet_definition, variable_field_size_in_byt
                         variable_field_size_in_bytes = variable_field_size_in_bytes - prefix_size_in_bytes
                     variable_field_size_in_hex = variable_field_size_in_bytes * 2
                     regex += f"([0-9A-Fa-f]{{{variable_field_size_in_hex}}})"
+                    print(f"\x1b[48;2;255;64;64mprefix size = {prefix_size_in_bytes}bytes\nincl prfx: {include_prefix}\nvariable_field_size_in_bytes={variable_field_size_in_bytes}\x1b[0m")
                 else:
                     print("Regex rn =",regex)
                     return regex

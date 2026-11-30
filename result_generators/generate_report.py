@@ -18,7 +18,7 @@ def _generate_field_table(packet_name, expected_fields, extracted_fields, defini
     extractions = extracted_fields.get(packet_name, [])
 
     if not extractions:
-        return "<p>Packet not found.</p>", 0, 0
+        return "<p>Packet not found.</p>", 0, 0, None
 
     expected_packet_fields = expected_fields.get(packet_name, {})
     frame_metadata = metadata.get(packet_name, [])
@@ -114,6 +114,16 @@ def _generate_field_table(packet_name, expected_fields, extracted_fields, defini
 
 
 def _generate_frame_metadata(frames):
+
+    if not frames:
+        return ""
+
+    # Ignore None or invalid frame entries
+    frames = [
+        frame for frame in frames
+        if isinstance(frame, dict)
+    ]
+
     if not frames:
         return ""
 
@@ -228,7 +238,9 @@ def generate_report(expected_fields, extracted_fields, packet_definitions, metad
         # Fetch frame metadata for this packet
         #frames = metadata.get(packet_name, [])
 
-        frame_metadata = _generate_frame_metadata([selected_metadata])
+        frame_metadata = _generate_frame_metadata(
+            [selected_metadata] if selected_metadata is not None else []
+        )
 
         # Additional packet definition information
         reference_section = definition.get("reference_section")

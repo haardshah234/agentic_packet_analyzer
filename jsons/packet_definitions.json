@@ -276,19 +276,6 @@
                     "delimiter": null
                 },
                 {
-                    "field_name": "Age",
-                    "data_type": "int",
-                    "size_in_bytes": 1,
-                    "is_variable_length": false,
-                    "is_packet_header": false,
-                    "fixed_value": null,
-                    "boundary_type": "fixed",
-                    "length_prefix_bytes": null,
-                    "length_prefix_endian": "little",
-                    "length_include_prefix": null,
-                    "delimiter": null
-                },
-                {
                     "field_name": "Name",
                     "data_type": "str",
                     "size_in_bytes": null,
@@ -308,6 +295,19 @@
                     "is_variable_length": false,
                     "is_packet_header": false,
                     "fixed_value": "\\|",
+                    "boundary_type": "fixed",
+                    "length_prefix_bytes": null,
+                    "length_prefix_endian": "little",
+                    "length_include_prefix": null,
+                    "delimiter": null
+                },
+                {
+                    "field_name": "Age",
+                    "data_type": "int",
+                    "size_in_bytes": 1,
+                    "is_variable_length": false,
+                    "is_packet_header": false,
+                    "fixed_value": null,
                     "boundary_type": "fixed",
                     "length_prefix_bytes": null,
                     "length_prefix_endian": "little",
@@ -537,7 +537,7 @@
                     "size_in_bytes": 7,
                     "is_variable_length": false,
                     "is_packet_header": false,
-                    "fixed_value": "FOOTER2",
+                    "fixed_value": "FOOTER6",
                     "boundary_type": "fixed",
                     "length_prefix_bytes": null,
                     "length_prefix_endian": "little",
@@ -804,6 +804,7 @@
             "assumptions": []
         },
         {
+       
             "name": "Delimiter-Remaining Packet",
             "from_subsystem": "Subsystem A",
             "to_subsystem": "Subsystem B",
@@ -848,7 +849,7 @@
                     "length_prefix_bytes": null,
                     "length_prefix_endian": "little",
                     "length_include_prefix": null,
-                    "delimiter": "\\"
+                    "delimiter": "|"
                 },
                 {
                     "field_name": "Name Terminator",
@@ -856,7 +857,7 @@
                     "size_in_bytes": 1,
                     "is_variable_length": false,
                     "is_packet_header": false,
-                    "fixed_value": "\\",
+                    "fixed_value": "|",
                     "boundary_type": "fixed",
                     "length_prefix_bytes": null,
                     "length_prefix_endian": "little",
