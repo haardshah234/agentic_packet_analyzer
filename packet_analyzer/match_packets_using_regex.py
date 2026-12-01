@@ -7,6 +7,63 @@ from packet_analyzer.fetch_testcases import fetch_testcases
 from packet_analyzer.generate_regex import generate_regex_for_full_packet
 
 def match_packets_using_regex_and_extract_fields(packet_definitions,stop_after_first_match):
+    """
+    Match cleaned Wireshark packet payloads against the supplied IRS packet
+    definitions using dynamically generated regular expressions, and
+    extract individual field values from successfully matched packets.
+
+    Iterates through each packet definition and searches the cleaned
+    Wireshark TCP payloads for matching packet structures.
+
+    For packet definitions containing length-prefixed fields, the function
+    progressively resolves variable-field sizes by extracting length-prefix
+    values from partial regex matches. It then generates the complete
+    packet regex using the resolved sizes.
+
+    For every successful packet match, the function:
+        - Extracts individual field values using extract_each_field().
+        - Collects associated Wireshark frame metadata.
+        - Stores extracted fields and metadata under the corresponding
+          packet definition name.
+
+    Args:
+        packet_definitions (list[dict]): Packet definitions extracted from
+            the IRS document. Each definition contains a packet name and
+            its associated field specifications, including boundary types,
+            field sizes and fixed values.
+
+        stop_after_first_match (bool): If True, stops searching additional
+            payloads after the first successful match for each packet
+            definition. If False, continues searching all available
+            payloads.
+
+    Returns:
+        tuple[dict, dict]:
+            - extracted_fields (dict): Maps packet names to lists of
+              dictionaries containing the extracted field values from
+              successfully matched packets.
+            - metadata (dict): Maps packet names to lists of dictionaries
+              containing the associated Wireshark frame metadata.
+
+    Side Effects:
+        - Fetches cleaned Wireshark packet data.
+        - Prints packet processing progress, payloads, regex patterns,
+          length-prefix values and matching results.
+        - Prints extracted field values for successfully matched packets.
+
+    Notes:
+        - Packet matching is performed independently for each packet
+          definition.
+        - Length-prefixed fields require their sizes to be resolved
+          before a complete packet regex can be generated.
+        - The returned dictionaries contain entries for every supplied
+          packet definition, even if no matching packets are found.
+        - Frame metadata excludes the tcp.payload and tcp.flags_tree
+          properties.
+        - This function performs packet matching and field extraction;
+          testcase validation and expected-field comparison are handled
+          by separate functions.
+    """
     extracted_fields = {}
     metadata = {}
     

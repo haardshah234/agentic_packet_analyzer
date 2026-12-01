@@ -10,6 +10,51 @@ import pprint
 
 @time_log
 def analyze_packets(stop_after_first_match=False):
+    """
+    Execute the packet analysis workflow by comparing fields extracted
+    from captured Wireshark packets against user-submitted expected
+    testcase values and the corresponding IRS packet definitions.
+
+    The workflow consists of the following stages:
+
+        1. Load packet definitions from the project's stored JSON data.
+        2. Start the testcase web interface using the loaded definitions.
+        3. Wait for the user to submit expected packet field values.
+        4. Match captured network packets against the packet definitions
+           using regular expressions and extract their individual fields.
+        5. Check whether the submitted testcase values match the
+           datatypes specified in the packet definitions.
+        6. Compare the extracted packet fields against the expected
+           testcase values.
+        7. Generate an analysis report containing the comparison results
+           and associated packet metadata.
+
+    Args:
+        stop_after_first_match (bool, optional): If True, stop searching
+            after the first successful match for each packet definition.
+            If False, continue searching for all matching packets.
+            Defaults to False.
+
+    Returns:
+        None: Coordinates the packet analysis workflow and generates
+            the final report. Does not explicitly return a value.
+
+    Side Effects:
+        - Loads packet definitions from JSON storage.
+        - Starts the local testcase web server.
+        - Waits for testcase submission.
+        - Performs packet matching and field extraction.
+        - Prints a message if no testcases are submitted.
+        - Generates the final packet analysis report.
+
+    Notes:
+        Packet matching and field extraction are performed before
+        checking whether expected testcases were submitted.
+
+        If no expected testcases are received, the function terminates
+        without datatype validation, field comparison or report
+        generation.
+    """
     #stop_after_first_match = True
     #  Open 2 files
     #  1st file: Packet Definitions

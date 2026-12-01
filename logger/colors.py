@@ -1,3 +1,20 @@
+"""
+ANSI true-color escape sequences for terminal text and background formatting.
+
+Provides predefined ANSI escape codes for:
+    - Standard foreground colors.
+    - Highlighted text.
+    - Background colors.
+    - Extended color palettes grouped by color families.
+    - Terminal formatting reset.
+
+These constants can be imported into other modules to apply
+colored formatting to terminal output.
+
+Note:
+    Requires terminal support for ANSI 24-bit RGB color escape sequences.
+"""
+
 red = "\x1b[38;2;255;60;60m"
 green = "\x1b[38;2;0;255;128m"
 blue = "\x1b[38;2;0;128;255m"

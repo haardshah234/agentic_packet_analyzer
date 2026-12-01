@@ -9,12 +9,67 @@ output_folder = project_root / "reports"
 
 
 def _escape(value):
+    """
+    Convert a value into an HTML-safe string.
+
+    Converts None into an em dash and escapes HTML-sensitive
+    characters in all other values to prevent them from being
+    interpreted as HTML markup.
+
+    Args:
+        value: The value to be converted and escaped.
+
+    Returns:
+        str: An HTML-safe string representation of the value.
+    """
     if value is None:
         return "—"
     return html.escape(str(value))
 
 
 def _generate_field_table(packet_name, expected_fields, extracted_fields, definition, metadata, results):
+    """
+    Generate an HTML table comparing expected and extracted packet fields.
+
+    Selects an extraction to display for the requested packet. If one or
+    more extractions passed validation, the first passing extraction is
+    selected. Otherwise, the extraction with the highest number of
+    matching expected field values is selected.
+
+    Generates a field-wise comparison table showing expected values,
+    observed values and validation status. Also retrieves the metadata
+    associated with the selected extraction.
+
+    Args:
+        packet_name (str): Name of the packet being reported.
+        expected_fields (dict): Mapping of packet names to their
+            expected field names and values.
+        extracted_fields (dict): Mapping of packet names to lists
+            of extracted field dictionaries.
+        definition (dict): Packet definition containing its field
+            specifications.
+        metadata (dict): Mapping of packet names to their corresponding
+            frame metadata.
+        results (dict): Mapping of packet names to lists of boolean
+            validation results for their extractions.
+
+    Returns:
+        tuple: A tuple containing:
+            - str: Generated HTML field comparison table, or a
+              packet-not-found message if no extraction exists.
+            - int: Number of fields that passed validation.
+            - int: Number of fields that failed validation.
+            - dict | None: Metadata associated with the selected
+              extraction, or None if no extraction exists.
+
+    Notes:
+        - Missing expected or observed fields are considered failures.
+        - Additional extracted fields not present in the definition
+          are not included in the comparison table.
+        - Field-level results are calculated using exact value equality.
+        - The selected extraction is determined using the packet-level
+          results first, followed by matching field counts.
+    """
     extractions = extracted_fields.get(packet_name, [])
 
     if not extractions:
@@ -115,6 +170,31 @@ def _generate_field_table(packet_name, expected_fields, extracted_fields, defini
 
 def _generate_frame_metadata(frames):
 
+    """
+    Generate an HTML section displaying Wireshark frame metadata.
+
+    Converts the supplied frame metadata dictionaries into individual
+    HTML sections. Known Wireshark metadata keys are displayed using
+    readable labels, while unknown keys are displayed using their
+    original names.
+
+    Args:
+        frames (list[dict]): List of dictionaries containing frame
+            metadata, such as frame number, timestamp, source and
+            destination IP addresses, and TCP ports.
+
+    Returns:
+        str: Generated HTML containing the frame observation details.
+            Returns an empty string if no valid frame dictionaries
+            are available.
+
+    Notes:
+        - Non-dictionary entries are ignored.
+        - None and empty frame collections produce no HTML section.
+        - Metadata values are HTML-escaped before being inserted
+          into the generated HTML.
+    """
+
     if not frames:
         return ""
 
@@ -181,6 +261,53 @@ def _generate_frame_metadata(frames):
 
 
 def generate_report(expected_fields, extracted_fields, packet_definitions, metadata, results, launch=True):
+
+    """
+    Generate and save an HTML packet validation report.
+
+    Collects project and tester information, generates individual
+    packet validation sections, calculates overall execution statistics,
+    and combines them into a complete HTML report.
+
+    Each packet section includes its validation status, field-level
+    comparison results, pass/fail statistics, packet definition
+    information, assumptions and selected Wireshark frame metadata.
+
+    Saves the generated report in a timestamped directory inside the
+    reports folder. Optionally opens the generated HTML report in
+    the default web browser.
+
+    Args:
+        expected_fields (dict): Expected field values submitted for
+            each packet.
+        extracted_fields (dict): Extracted field values grouped by
+            packet name.
+        packet_definitions (list[dict]): Packet definitions containing
+            packet names, field specifications and additional metadata.
+        metadata (dict): Wireshark frame metadata grouped by packet name.
+        results (dict): Packet-level validation results containing
+            boolean outcomes for individual extractions.
+        launch (bool, optional): Whether to open the generated report
+            in the default web browser. Defaults to True.
+
+    Returns:
+        pathlib.Path: Path to the generated report.html file.
+
+    Side Effects:
+        - Requests the project code and tester name through console input.
+        - Creates a timestamped directory inside the reports folder.
+        - Writes the generated HTML report to disk.
+        - Prints the report's output path.
+        - Opens the report in the default web browser when launch is True.
+
+    Notes:
+        - Packet-level pass/fail statistics are calculated using
+          the number of passed and failed packets.
+        - Only one extraction per packet is displayed in its
+          field comparison section.
+        - The report includes a timestamp indicating when it
+          was generated.
+    """
 
     # ---------------------------------------------------------
     # 1. Generate individual packet sections

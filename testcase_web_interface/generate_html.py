@@ -10,6 +10,51 @@ testcases_filepath = project_root / testcases_relative_filepath
 
 def generate_html(packet_definitions: list[dict]) -> str:
 
+    """
+    Generate an HTML testcase configuration interface for packet definitions.
+
+    Creates an HTML page containing a table for each packet definition.
+    Each table displays the packet's fields alongside input elements
+    where users can enter expected testcase values.
+
+    Previously saved testcase values are loaded from testcases.json
+    and pre-populated into the corresponding input fields. If no saved
+    value exists, a field's fixed value from its packet definition is
+    used as the initial value.
+
+    The generated page includes JavaScript functionality to collect
+    the submitted field values, convert numeric-looking inputs into
+    JavaScript numbers, and send the testcase data to the server
+    through a POST request to the /run endpoint.
+
+    Args:
+        packet_definitions (list[dict]): List of packet definitions.
+            Each definition contains a packet name and its associated
+            field specifications.
+
+    Returns:
+        str: Complete HTML document containing the testcase
+            configuration interface, CSS styling and JavaScript logic.
+
+    Side Effects:
+        - Reads previously saved testcase values from testcases.json
+          if the file exists.
+        - Uses the saved testcase values to pre-populate HTML inputs.
+
+    Notes:
+        - Previously saved values take priority over fixed values
+          specified in packet definitions.
+        - Empty initial values are represented as empty strings.
+        - HTML-sensitive characters are escaped before insertion
+          into the generated HTML.
+        - Invalid or inaccessible saved testcase files are treated
+          as empty testcase data.
+        - The generated HTML communicates with the backend using
+          an asynchronous POST request to /run.
+        - The function generates HTML but does not save or serve
+          the generated page itself.
+    """
+
     # Load previously saved testcases, if available.
     if testcases_filepath.exists():
         try:

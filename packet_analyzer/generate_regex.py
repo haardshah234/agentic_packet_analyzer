@@ -1,4 +1,73 @@
 def generate_regex_for_full_packet(packet_definition, variable_fields_sizes_in_bytes=None) -> str:
+    """
+    Generate a regular expression representing the complete structure
+    of a packet based on its IRS packet definition.
+
+    Iterates through the packet's field definitions and constructs a
+    hexadecimal regular expression according to each field's boundary
+    type and size.
+
+    Supported boundary types:
+
+        - fixed:
+            Generates a capturing group matching the specified number
+            of bytes. If a fixed_value is provided, its hexadecimal
+            representation is used instead.
+
+        - length_prefix:
+            Generates a capturing group matching the resolved
+            variable-field size when its size is available in
+            variable_fields_sizes_in_bytes.
+
+            If the variable-field size has not yet been resolved,
+            returns the partial regex constructed up to that field.
+
+        - delimiter:
+            Generates a capturing group matching one or more
+            hexadecimal characters.
+
+        - remaining:
+            Generates a capturing group matching one or more
+            hexadecimal characters representing the remaining data.
+
+    Args:
+        packet_definition (dict): Packet definition containing the
+            packet name, variable-length indicator and ordered field
+            specifications. Each field may contain boundary_type,
+            size_in_bytes, fixed_value, field_name and other
+            boundary-specific properties.
+
+        variable_fields_sizes_in_bytes (dict, optional): Mapping of
+            length-prefixed field names to their resolved sizes in bytes.
+            Used to generate regex patterns for variable-length fields.
+            Defaults to None.
+
+    Returns:
+        str: Generated regular expression representing the packet
+            structure. Returns a partial regular expression when an
+            unresolved length-prefixed field is encountered.
+
+    Side Effects:
+        Prints generated regex patterns and additional information
+        about resolved variable-field sizes during construction.
+
+    Notes:
+        - The packet definition's contains_variable_lengthed_fields
+          property determines which regex-generation branch is used.
+        - Fixed values are converted into hexadecimal using UTF-8
+          string encoding.
+        - Variable-field sizes are interpreted in bytes and converted
+          into hexadecimal character counts.
+        - The length_include_prefix property determines whether the
+          length-prefix size is subtracted from the resolved field size.
+        - Each generated field pattern is enclosed in a capturing group.
+          The capturing-group order must correspond to the field order
+          expected by extract_each_field().
+        - The delimiter value is currently not explicitly incorporated
+          into the generated regex.
+        - The function does not perform packet matching; it only
+          constructs the regular expression.
+    """
     #print(packet_definition)
     regex = ""
     if not packet_definition["contains_variable_lengthed_fields"]:
