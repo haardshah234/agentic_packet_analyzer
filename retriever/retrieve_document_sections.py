@@ -30,7 +30,7 @@ def print_third_headings(chunks: list[Document]) -> None:
             print(chunk.page_content)
 
 @time_log
-def get_section(chunks: list[Document], section_number:float):
+def get_section(chunks: list[Document], section_number:str = "3"):
     """
     Retrieve and concatenate IRS document chunks belonging to a
     specified numbered section.
@@ -42,17 +42,14 @@ def get_section(chunks: list[Document], section_number:float):
     Matching chunks are collected in their original iteration order
     and their page_content is concatenated using double newlines.
 
-    If the supplied section number represents a whole number,
-    it is converted to an integer before matching.
-
     Args:
         chunks (list[Document]): List of LangChain Document objects
             extracted from the IRS. Each document must contain a
             heading field in its metadata.
 
-        section_number (float): Number of the IRS section to retrieve.
-            Integer values are normalized to integers before matching.
-            For example, 3.0 is converted to 3, while 3.1 remains 3.1.
+        section_number (str): IRS section identifier to retrieve.
+        Defaults to "3". Supports hierarchical identifiers
+        such as "3.1" and "3.1.2".
 
     Returns:
         str: Concatenated original text content of all matching
@@ -68,8 +65,6 @@ def get_section(chunks: list[Document], section_number:float):
         subsection traversal or relevance ranking.
     """
     section_content = []
-    if section_number == int(section_number):
-        section_number = int(section_number)
     for chunk in chunks:
         heading = chunk.metadata["heading"]
         if (heading == str(section_number) or heading.startswith(f"{section_number}.")):

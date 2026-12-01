@@ -1,9 +1,14 @@
 from structure_models.packet_structure_required import PacketCollection
-from langchain_core.documents import Document
 from retriever.retrieve_document_sections import get_section
+from langchain_core.messages import ToolMessage
+from langchain_core.documents import Document
+from langchain.agents import create_agent
 from logger.time_logger import time_log
+from langchain_core.tools import tool
 from langchain_groq import ChatGroq
 from functools import lru_cache
+from groq import APIStatusError
+from logger.colors import *
 
 @time_log
 def extract_packets(chunks: list[Document]) -> PacketCollection:
@@ -56,7 +61,6 @@ def extract_packets(chunks: list[Document]) -> PacketCollection:
         it does not independently verify the correctness of the
         extracted packet definitions against the original IRS.
     """
-    context = get_section(chunks, 3)
     
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
@@ -64,8 +68,55 @@ def extract_packets(chunks: list[Document]) -> PacketCollection:
         max_tokens=8192
     )
 
+    @tool
+    def retrieve_irs_section(section_number: str = "3") -> str:
+        """Retrieve an IRS section using its section number."""
+        print(deep_pink, "Identified Section number:", section_number, reset)
+        return get_section(chunks, section_number)
+
+    section_agent = create_agent(
+        model=llm,
+        tools=[retrieve_irs_section],
+        system_prompt="""
+        You are an IRS document retrieval assistant.
+
+        Your task is to identify the IRS section containing
+        network packet definitions.
+
+        Use the retrieve_irs_section tool to retrieve the relevant section.
+
+        If you cannot confidently identify the section, use section 3.
+        Return the retrieved section content without summarizing it.
+        """
+    )
+
+    try:
+        section_result = section_agent.invoke({
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Find and retrieve the section containing network packet definitions."
+                }
+            ]
+        })
+
+        tool_messages = [
+            message for message in section_result["messages"]
+            if isinstance(message, ToolMessage)
+        ]
+
+        context = (
+            tool_messages[-1].content
+            if tool_messages
+            else get_section(chunks, "3")
+        )
+    except APIStatusError:
+        print("Hey")
+        context = get_section(chunks, 3)
+
     structured_llm = llm.with_structured_output(PacketCollection)
 
+    print(lavender,context,reset)
     response = structured_llm.invoke(
         [
             (
