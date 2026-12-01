@@ -1,7 +1,7 @@
 import json
 
 from pathlib import Path
-from result_generators.save_to_jsons import packet_definitions_relative_path
+from result_generators.save_packet_definitions_to_jsons import packet_definitions_relative_path
 
 project_root = Path(__file__).parent.parent
 packet_definitions_path = project_root / packet_definitions_relative_path

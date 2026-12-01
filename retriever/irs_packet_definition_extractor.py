@@ -1,6 +1,6 @@
 from structure_models.packet_structure_required import PacketCollection
 from langchain_core.documents import Document
-from chunker.fetch_chunks import get_section
+from retriever.retrieve_document_sections import get_section
 from logger.time_logger import time_log
 from langchain_groq import ChatGroq
 from functools import lru_cache

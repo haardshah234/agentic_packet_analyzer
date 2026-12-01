@@ -4,12 +4,12 @@ load_dotenv()
 from pathlib import Path
 
 from logger.time_logger import time_log
-from retriever.file_opener import fetch_irs
-from chunker.chunk_document import chunk_docx
-from chunker.chunks_to_json import jsonify_doc
-from retriever.packet_extractor import extract_packets
+from retriever.irs_file_selector import fetch_irs
+from chunker.chunk_irs_document import chunk_docx
+from result_generators.export_chunks_to_json import jsonify_doc
+from retriever.irs_packet_definition_extractor import extract_packets
 from packet_analyzer.packet_analyzer_hub import analyze_packets
-from result_generators.save_to_jsons import save_packets_as_json
+from result_generators.save_packet_definitions_to_jsons import save_packets_as_json
 from result_generators.clean_json_generator import generate_clean_packets
 
 project_root = Path(__file__).parent
