@@ -1,8 +1,6 @@
 import re
 from logger.colors import *
-from langchain_core.tools import tool
 from packet_analyzer.fetch_payloads import clean_payload
-from packet_analyzer.fetch_testcases import fetch_testcases
 from packet_analyzer.extract_each_field import extract_each_field
 from packet_analyzer.fetch_clean_packets import fetch_clean_packets
 from packet_analyzer.generate_regex import generate_regex_for_full_packet
