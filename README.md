@@ -4,8 +4,8 @@
 
 **Technology Development Proposal**
 
-Prepared by: Haard Shah
-Date: 03-12-2026
+Prepared by: Haard Shah  
+Date: 03-12-2026  
 Document Version: 1.0
 
 ---
