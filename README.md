@@ -275,4 +275,3 @@ The resulting platform is envisioned as a foundation for more intelligent, speci
 [4] Relevant technical publications and documentation covering Retrieval-Augmented Generation, Large Language Models and network protocol validation.
 
 [5] Applicable interface requirement specifications and communication protocol documentation.
-
